@@ -50,3 +50,11 @@ Read/research/plan actions can be automatic. Messaging, email/calendar writes, f
 - Added deterministic tests for classification, configured-provider selection, unsupported capabilities and missing credentials.
 
 This is an inventory/routing improvement, not live provider verification. It does not discover upstream model catalog changes, rotate model versions automatically, or execute music/3D generation. Live calls still require deployment credentials and provider-side availability.
+
+
+## MOD-125 — read-only upstream model discovery
+
+- Added `GET /v1/models/catalog` to query authenticated OpenAI, DeepSeek, Anthropic and Gemini model catalogs when their API credentials are configured.
+- The catalog is read-only, bounds the returned model list, sanitizes provider errors, and never returns credentials.
+- Model discovery does not silently change active models. A model upgrade must be compatibility-tested and released through the normal approval process.
+- Mocked tests cover missing credentials, successful discovery, Gemini model-name normalization and error sanitization.
