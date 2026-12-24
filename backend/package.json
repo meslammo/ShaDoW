@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test test-task-router.mjs test-task-plan.mjs test-semantic-vision.mjs test-external-providers.mjs test-openai-image-2-6.mjs && node --test test-muse-instinct-creative.mjs"
+    "test": "node --test test-task-router.mjs test-task-plan.mjs test-semantic-vision.mjs test-external-providers.mjs test-openai-image-2-6.mjs && node --test test-muse-instinct-creative.mjs && node --test test-capability-registry.mjs && node --test test-provider-model-catalog.mjs"
   },
   "dependencies": {
     "express": "^5.1.0",

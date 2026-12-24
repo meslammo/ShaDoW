@@ -38,3 +38,23 @@ Cloud browser/computer runtime, durable background worker, email/calendar OAuth 
 
 ## Security
 Read/research/plan actions can be automatic. Messaging, email/calendar writes, file mutations, device actions, publishing, deployment, Git pushes/merges and financial actions require explicit approval. Unknown actions fail closed. Credentials stay in deployment secrets.
+
+
+## MOD-124 — capability inventory and task routing
+
+- Added `backend/capability-registry.mjs` as a machine-readable inventory of configured providers and task routes.
+- Added `GET /v1/models/capabilities` and `POST /v1/models/route`.
+- Text-task routing can select configured OpenAI, Anthropic/Claude, Gemini, DeepSeek, Mistral or xAI adapters based on task category.
+- Existing image, image-edit, video, speech and transcription routes are reported only when their corresponding credentials are present.
+- Music generation and native 3D authoring are explicitly reported as `not_integrated`; they are not represented as completed capabilities.
+- Added deterministic tests for classification, configured-provider selection, unsupported capabilities and missing credentials.
+
+This is an inventory/routing improvement, not live provider verification. It does not discover upstream model catalog changes, rotate model versions automatically, or execute music/3D generation. Live calls still require deployment credentials and provider-side availability.
+
+
+## MOD-125 — read-only upstream model discovery
+
+- Added `GET /v1/models/catalog` to query authenticated OpenAI, DeepSeek, Anthropic and Gemini model catalogs when their API credentials are configured.
+- The catalog is read-only, bounds the returned model list, sanitizes provider errors, and never returns credentials.
+- Model discovery does not silently change active models. A model upgrade must be compatibility-tested and released through the normal approval process.
+- Mocked tests cover missing credentials, successful discovery, Gemini model-name normalization and error sanitization.

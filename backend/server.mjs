@@ -11,6 +11,8 @@ import { semanticVisionStatus, analyzeSemanticVision, compareSemanticVision } fr
 import { generateOpenAIImage, editOpenAIImage } from '../shared/openai-image-2-6.js';
 import { autonomyStatus } from './autonomy-governance.mjs';
 import { creativeStudioStatus, planCreativeJob } from './creative-studio.mjs';
+import { capabilityInventory, classifyCapabilityTask, routeCapabilityTask } from './capability-registry.mjs';
+import { discoverProviderModels } from './provider-model-catalog.mjs';
 
 const app = express();
 const port = Number(process.env.PORT || 8787);
@@ -540,6 +542,28 @@ app.post('/v1/development/apply', rateLimit, async (req, res) => {
     const messageOut = String(e?.message || 'github_write_failed');
     res.status(messageOut === 'github_write_not_configured' ? 503 : 400).json({ ok: false, error: messageOut });
   }
+});
+
+app.get('/v1/models/catalog', rateLimit, async (_req, res) => {
+  try {
+    const catalog = await discoverProviderModels({ env: process.env });
+    return res.json({ ok: true, ...catalog });
+  } catch {
+    return res.status(502).json({ ok: false, error: 'provider_catalog_failed' });
+  }
+});
+
+app.get('/v1/models/capabilities', (_req, res) => {
+  return res.json({ ok: true, ...capabilityInventory({ providers: providerStatus(), env: process.env }) });
+});
+
+app.post('/v1/models/route', (req, res) => {
+  const task = typeof req.body?.task === 'string' ? req.body.task : '';
+  const message = typeof req.body?.message === 'string' ? req.body.message : '';
+  if (!task.trim() && !message.trim()) return res.status(400).json({ ok: false, error: 'task_or_message_required' });
+  const input = task.trim() || message.trim();
+  const classified = classifyCapabilityTask(input);
+  return res.json({ ok: true, classification: classified, ...routeCapabilityTask(input, { providers: providerStatus(), env: process.env }) });
 });
 
 app.get('/v1/autonomy/status', rateLimit, (_req, res) => {
